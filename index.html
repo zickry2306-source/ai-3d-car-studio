@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 3D Car Studio — Free Browser Edition</title>
+<style>
+:root{--bg:#080b11;--panel:#111925;--line:#263548;--muted:#9aa8ba;--fg:#f5f7fb;--accent:#c9f36a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#26374b 0,transparent 42%),var(--bg);color:var(--fg);font:15px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1120px;margin:auto;padding:24px 20px 50px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}.brand{font-weight:900;letter-spacing:.1em}.brand i{color:var(--accent);font-style:normal}.tag{font-size:11px;color:var(--accent);border:1px solid #52683b;border-radius:30px;padding:7px 10px}.hero{display:grid;grid-template-columns:1fr 1fr;gap:25px;align-items:center}.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--accent);font-weight:800}.hero h1{font-size:clamp(36px,5vw,58px);line-height:1;margin:12px 0}.hero p{color:var(--muted);line-height:1.65}.viewer{height:320px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#101a26;position:relative}.viewer canvas{width:100%;height:100%;display:block}.viewlabel{position:absolute;left:15px;bottom:12px;color:#cbd5e1;font-size:10px;letter-spacing:.15em;text-shadow:0 1px 5px #000}.layout{display:grid;grid-template-columns:.95fr 1.05fr;gap:20px;margin-top:25px}.panel{background:linear-gradient(150deg,#141e2b,#0e141e);border:1px solid var(--line);border-radius:18px;padding:21px}.panel h2{font-size:18px;margin:0 0 5px}.muted{font-size:12px;color:var(--muted);margin:0 0 18px}.field{margin:13px 0}.field label{display:block;font-size:11px;color:#cbd5e1;margin-bottom:7px;letter-spacing:.05em}.field input,.field select{width:100%;padding:12px;border-radius:9px;border:1px solid #304056;background:#080e17;color:white;font-size:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{width:100%;border:0;border-radius:10px;padding:14px;background:var(--accent);color:#11180b;font-weight:900;cursor:pointer;margin-top:8px}.btn.secondary{background:#243448;color:#eaf1fa}.btn:disabled{opacity:.5;cursor:not-allowed}.status{font-size:12px;color:#d3dce8;line-height:1.5;margin-top:12px;min-height:18px}.note{border:1px solid #5c4c2c;background:#201b12;color:#e9d6ad;border-radius:10px;padding:12px;font-size:11px;line-height:1.5;margin-top:14px}.ok{border-color:#3f6033;background:#132014;color:#d7f4c1}.steps{display:grid;gap:10px}.step{display:flex;gap:12px;align-items:center;background:#0a111b;border:1px solid #223044;padding:12px;border-radius:10px}.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#263b30;color:var(--accent);font-weight:900}.step b{font-size:12px;display:block}.step small{font-size:11px;color:var(--muted)}.footer{text-align:center;color:#718096;font-size:11px;margin-top:24px}
+@media(max-width:760px){.hero,.layout{grid-template-columns:1fr}.viewer{height:250px}.top{align-items:flex-start}.two{grid-template-columns:1fr 1fr}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand">AI <i>3D</i> CAR STUDIO</div><div class="tag">FREE BROWSER EDITION</div></header>
+<section class="hero"><div><div class="eyebrow">NO LOGIN · NO UPLOAD · NO CLOUD STORAGE</div><h1>Your car.<br>Your 3D film.</h1><p>Build a short animated car showcase directly in your browser. Your vehicle details stay on this page. Render and download the video, then close the tab — nothing is saved to an account or gallery.</p></div><div class="viewer" id="viewer"><div class="viewlabel">LIVE 3D PREVIEW · DRAG IS NOT REQUIRED</div></div></section>
+<section class="layout">
+<div class="panel"><h2>Configure your vehicle</h2><p class="muted">Enter the details for your 15-second animation.</p>
+<div class="field"><label>CAR MAKE & MODEL</label><input id="model" value="Toyota Supra" maxlength="60"></div>
+<div class="two"><div class="field"><label>BODY COLOUR</label><input id="color" type="color" value="#d91f2b" style="height:43px;padding:4px"></div><div class="field"><label>REGISTRATION PLATE</label><input id="plate" value="JQX 8888" maxlength="12"></div></div>
+<div class="field"><label>SCENE</label><select id="scene"><option value="highway">Open highway</option><option value="city">Modern city</option><option value="mountain">Mountain road</option><option value="night">Night drive</option><option value="coast">Coastal road</option></select></div>
+<div class="field"><label>CAMERA STYLE</label><select id="camera"><option value="cinematic">Cinematic tracking</option><option value="front">Front hero angle</option><option value="side">Side rolling shot</option><option value="rear">Rear follow shot</option></select></div>
+<button class="btn" id="render">RENDER 15-SECOND VIDEO</button>
+<button class="btn secondary" id="download" disabled>DOWNLOAD VIDEO</button>
+<div class="status" id="status">Ready. Adjust the details, then render your video.</div>
+<div class="note">This free edition renders a stylised 3D car animation in your browser. It is not a photorealistic AI video generator. No video is uploaded or stored by this page.</div>
+</div>
+<div class="panel"><h2>Your 15-second sequence</h2><p class="muted">The animation is recorded locally from the 3D preview.</p><div class="steps">
+<div class="step"><div class="num">01</div><div><b>0–5 sec · Front reveal</b><small>Camera moves toward the front of the vehicle.</small></div></div>
+<div class="step"><div class="num">02</div><div><b>5–10 sec · Side tracking</b><small>Camera sweeps along the moving car.</small></div></div>
+<div class="step"><div class="num">03</div><div><b>10–15 sec · Rear reveal</b><small>Camera moves behind the car; plate is rendered as a texture.</small></div></div></div>
+<div class="note ok">Privacy by design: no login, no database, no server-side video storage, no user gallery. The Three.js library is loaded from a public CDN; an internet connection is required to load it.</div>
+<div class="note">Download format depends on browser support. Most browsers record WebM; MP4 is not guaranteed. The exact plate is drawn into the 3D scene, but this prototype is a stylised model rather than an exact manufacturer vehicle model.</div>
+</div></section>
+<div class="footer">AI 3D CAR STUDIO · Local browser rendering · Close the tab to end the session</div>
+</main>
+<script type="module">
+import * as THREE from 'three';
+const host=document.getElementById('viewer');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x172433);scene.fog=new THREE.Fog(0x172433,18,65);
+const camera=new THREE.PerspectiveCamera(42,host.clientWidth/host.clientHeight,.1,100);camera.position.set(6,4,8);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xbfdcff,0x27313d,2));
+const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(-4,8,5);key.castShadow=true;scene.add(key);
+const roadMat=new THREE.MeshStandardMaterial({color:0x252d38,roughness:.95});
+const road=new THREE.Mesh(new THREE.PlaneGeometry(200,12),roadMat);road.rotation.x=-Math.PI/2;road.position.y=-.03;road.receiveShadow=true;scene.add(road);
+const laneMat=new THREE.MeshBasicMaterial({color:0xc9d0d8});
+for(let z=-90;z<100;z+=7){const dash=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,3),laneMat);dash.position.set(0,.01,z);scene.add(dash)}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x17251f}));ground.rotation.x=-Math.PI/2;ground.position.y=-.09;scene.add(ground);
+const car=new THREE.Group();scene.add(car);
+const paint=new THREE.MeshPhysicalMaterial({color:0xd91f2b,metalness:.65,roughness:.25,clearcoat:1});
+const glass=new THREE.MeshPhysicalMaterial({color:0x142333,metalness:.2,roughness:.12,transparent:true,opacity:.85});
+function cube(parent,w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+const body=cube(car,2.1,.58,4.2,paint,0,.75,0);body.scale.y=.9;
+const cabin=cube(car,1.65,.72,2.15,paint,0,1.35,-.25);
+const wind=cube(car,1.53,.52,1.92,glass,0,1.37,-.25);
+const bumper=cube(car,2.05,.22,.22,paint,0,.55,2.08);
+const wheels=[];
+for(const x of [-1.08,1.08])for(const z of [-1.35,1.35]){const tire=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.24,24),new THREE.MeshStandardMaterial({color:0x090b0e,roughness:.85}));tire.rotation.z=Math.PI/2;tire.position.set(x,.48,z);tire.castShadow=true;car.add(tire);wheels.push(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.25,20),new THREE.MeshStandardMaterial({color:0x9ba6b2,metalness:.8,roughness:.25}));hub.rotation.z=Math.PI/2;hub.position.copy(tire.position);car.add(hub)}
+const plateCanvas=document.createElement('canvas');plateCanvas.width=512;plateCanvas.height=128;const pctx=plateCanvas.getContext('2d');
+function updatePlate(){pctx.fillStyle='#f4f4ee';pctx.fillRect(0,0,512,128);pctx.strokeStyle='#111';pctx.lineWidth=8;pctx.strokeRect(4,4,504,120);pctx.fillStyle='#111';pctx.font='bold 76px Arial';pctx.textAlign='center';pctx.textBaseline='middle';pctx.fillText(document.getElementById('plate').value.toUpperCase().slice(0,12),256,66);plateTex.needsUpdate=true}
+const plateTex=new THREE.CanvasTexture(plateCanvas);const plateMat=new THREE.MeshBasicMaterial({map:plateTex});
+const rearPlate=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.27),plateMat);rearPlate.position.set(0,.76,-2.115);rearPlate.rotation.y=Math.PI;car.add(rearPlate);
+const frontPlate=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.27),plateMat);frontPlate.position.set(0,.76,2.115);car.add(frontPlate);updatePlate();
+function setScene(v){scene.background=new THREE.Color(v==='night'?0x080f20:v==='city'?0x263746:v==='mountain'?0x526777:v==='coast'?0x4c8194:0x172433);scene.fog.color.copy(scene.background);key.intensity=v==='night'?1.1:3}
+function setColor(){paint.color.set(document.getElementById('color').value)}
+function setCamera(t,mode){if(mode==='front'){camera.position.set(3,2.5,7);camera.lookAt(0,1,0);return}if(mode==='side'){camera.position.set(7,2.4,0);camera.lookAt(0,.8,0);return}if(mode==='rear'){camera.position.set(0,3,-7);camera.lookAt(0,1,0);return}
+ if(t<5){const a=t/5;camera.position.set(5-a*2,3.2,7-a*1.5);camera.lookAt(0,1,0)}else if(t<10){const a=(t-5)/5;camera.position.set(3+4*a,2.5,1-a*2);camera.lookAt(0,.9,0)}else{const a=(t-10)/5;camera.position.set(2*(1-a),2.8,-5-a*1.5);camera.lookAt(0,.9,-.4)}}
+let raf=0,recordedUrl=null,recording=false;
+function animate(){raf=requestAnimationFrame(animate);const t=performance.now()/1000;car.position.z=Math.sin(t*.6)*.12;wheels.forEach(w=>w.rotation.x+=.025);renderer.render(scene,camera)}animate();
+window.addEventListener('resize',()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)});
+document.getElementById('color').addEventListener('input',setColor);
+document.getElementById('plate').addEventListener('input',updatePlate);
+document.getElementById('scene').addEventListener('change',e=>setScene(e.target.value));
+function supportedMime(){return ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))||''}
+document.getElementById('render').addEventListener('click',async()=>{
+ if(recording)return;
+ const model=document.getElementById('model').value.trim(),plate=document.getElementById('plate').value.trim();
+ if(!model||!plate){document.getElementById('status').textContent='Please enter the car model and registration plate.';return}
+ if(!renderer.domElement.captureStream||!window.MediaRecorder){document.getElementById('status').textContent='This browser does not support local video recording. Try a recent Chrome or Edge browser.';return}
+ setColor();updatePlate();setScene(document.getElementById('scene').value);
+ const camMode=document.getElementById('camera').value;car.name=model;
+ const stream=renderer.domElement.captureStream(30);const mime=supportedMime();const chunks=[];
+ let recorder;try{recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6500000}:undefined)}catch(e){document.getElementById('status').textContent='Could not start recording: '+e.message;return}
+ recording=true;document.getElementById('render').disabled=true;document.getElementById('download').disabled=true;document.getElementById('status').textContent='Rendering locally… keep this tab open for 15 seconds.';
+ recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());recordedUrl=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType||'video/webm'}));const dl=document.getElementById('download');dl.disabled=false;dl.onclick=()=>{const a=document.createElement('a');a.href=recordedUrl;a.download='car-studio-15s.'+(recorder.mimeType.includes('mp4')?'mp4':'webm');a.click()};recording=false;document.getElementById('render').disabled=false;document.getElementById('status').textContent='Your local video is ready. Download it now. Nothing was uploaded.'};
+ recorder.start();const start=performance.now();
+ function frame(now){const elapsed=(now-start)/1000;setCamera(Math.min(elapsed,15),camMode);renderer.render(scene,camera);if(elapsed<15){requestAnimationFrame(frame)}else recorder.stop()}
+ requestAnimationFrame(frame);
+});
+</script></body></html>
